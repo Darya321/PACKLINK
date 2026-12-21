@@ -1,0 +1,22 @@
+supplier_id,material_id,title,note,price_from,price_unit,length_min_mm,length_max_mm,width_min_mm,width_max_mm,height_min_mm,height_max_mm,score_strength,score_print,score_cost,image,price_note
+ilim,kraft,Крафтлайнер,Крафтлайнер,,,,,,,,,,,,/images/materials/kraftliner.jpg,
+appm,kraft,Картон для плоских слоёв UNILINER,"Картон для плоских слоёв, UNILINER",,,,,,,,,,,,/images/material-card-kraft.jpg,
+ilim,fluting,Флютинг для гофрокартона,Флютинг: Коряжма,,,,,,,,,,,,/images/materials/fluting.jpg,
+appm,fluting,Бумага для гофрирования,Бумага для гофрирования,,,,,,,,,,,,/images/materials/stack-edge.jpg,
+arkhbum,gofro,Гофроупаковка любой сложности,"Короба, лотки, SRP, сложная высечка",,,,,,,,,,,,/images/materials/stack.jpg,
+gotek,gofro,Гофрокартон и гофроупаковка с печатью,Гофрокартон и гофроупаковка,,,,,,,,,,,,/images/case-thumb-2.jpg,
+ppgk,gofro,"Гофрокороба, лотки и SRP-упаковка","Гофрокороба, лотки, SRP",49.98,шт,,,,,,,,,,/images/materials/archive-box.jpg,"Гофрокороб Т-23 бурый 400×300×300 мм при заказе от 100 шт из наличия, без НДС. ppgk.ru, 21.12.2026"
+kartonupak,gofro,"Трёх- и пятислойный гофрокартон, короба Т-23 и П-32","Гофрокороба, гофрокартон",25.38,шт,,,,,,,,,,/images/materials/profiles.jpg,"Гофрокороб Т-23 бурый 158×87×190 мм, с НДС; единица цены на сайте не подписана. cartonupack.ru, 21.12.2026"
+gofroevropak,gofro,"Гофрокороба: четырёх- и пятислойные, паллетные, архивные",Гофрокороба,4.98,шт,,,,,,,,,,/images/materials/open-box.jpg,"Четырёхклапанный короб 200×100×100 мм, бурый. НДС на сайте не указан. gofroeuropack.ru, 21.12.2026"
+gofromir,gofro,Гофротара и коробки под размер,Гофротара и коробки из гофрокартона,56,шт,,,,,,,,,,/images/materials/print-left.jpg,"Короб 600×400×400 мм Т-22 (эконом), бурый, при тираже от 2000 шт; при 300 шт — 72 ₽. НДС не указан. gofromir.ru, 21.12.2026"
+serpack,gofro,Гофротара на заказ с флексопечатью,Гофротара и упаковка из гофрокартона,5.85,шт,,,,,,,,,,/images/materials/open-box-inside.jpg,"Самосборная коробка для интернет-магазинов 160×102×86 мм. НДС не указан. serpack.ru, 21.12.2026"
+mosgk,gofro,Гофрокартон и гофротара,"Гофрокартон, гофротара, картонные коробки",49.23,шт,,,,,,,,,,/images/materials/stack-top.jpg,"Гофрокороб 450×300×300 мм Т-23, бурый, с НДС. mos-gk.ru, 21.12.2026"
+gofroprodpak,gofro,"Гофрокартон, многослойная тара и ящики","Гофрокартон, гофротара и ящики",9.52,шт,,,,,,,,,,/images/materials/archive-crop.jpg,"Четырёхклапанная коробка 140×110×65 мм со склада. НДС не указан; на заказ коробка «Самолёт» 650×127×75 мм — от 42,53 ₽ при тираже от 1110 шт. gofroprodpak.ru, 21.12.2026"
+kartonupak,microgofro,Коробки из микрогофрокартона,Микрогофрокартон,49.93,лист,,,,,,,,,,/images/materials/profiles-edge.jpg,"Микрогофрокартон бурый 700×1000 мм, цена за лист, с НДС. cartonupack.ru, 21.12.2026"
+multiform,microgofro,Двухслойный микрогофрокартон E,"Профиль E, двухслойный",,,,,,,,,,,,/images/entry-instructions.jpg,
+novo_packaging,microgofro,"Коробки из микрогофры B, E, N","Профили B, E, N",,,,,,,,,,,,/images/case-main.jpg,
+mosgk,microgofro,Самосборные коробки из микрогофры,"Коробки из микрогофрокартона, самосборные",,,,,,,,,,,,/images/materials/mailer-crop.jpg,
+gofroprodpak,microgofro,Микрогофрокартон и коробки,Микрогофрокартон,,,,,,,,,,,,/images/materials/instr-crop.jpg,
+ppgk,microgofro,Микрогофрокартон,Микрогофрокартон,,,,,,,,,,,,/images/materials/profiles-top.jpg,
+kama,box_board,Мелованный картон FBB 170–380 г/м²,"Мелованный FBB, 170–380 г/м²",,,,,,,,,,,,/images/materials/folding.jpg,
+stilnaya,binding,"Подарочные коробки, папки и футляры на заказ",Переплётный цех,,,,,,,,,,,,/images/entry-suppliers.jpg,

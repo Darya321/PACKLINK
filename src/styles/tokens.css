@@ -1,0 +1,85 @@
+/*
+ * Design tokens from the Figma mockup (frame 1146:2801, artboard 1920px wide).
+ * Fluid sizes: max value = Figma value at 1920px, scaled down with the viewport.
+ */
+
+@font-face {
+  font-family: "Gerhaus";
+  src: url("/fonts/Gerhaus.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Colour (Figma) */
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-soft: #ecf2fd;
+  --surface-soft-2: #d9e3f4;
+  --surface-strong: #b8c8e2;
+  --text: #393938;
+  --text-strong: #282e3c;
+  --text-muted: #5b6170;
+  --line: rgba(40, 46, 60, 0.18);
+  --accent: #7e2539;
+  --accent-hover: #671e2f;
+  --on-accent: #ffffff;
+  --accent-dark: #474b52;
+  --accent-dark-hover: #383b41;
+  --on-accent-dark: #ffffff;
+  --focus: #7e2539;
+  --overlay: rgba(40, 46, 60, 0.45);
+  --stub: #8a5a00;
+  --stub-bg: #fff6e0;
+  --shadow-inner: inset 8px 4px 40px 0 rgba(57, 57, 56, 0.05); /* Figma effect «иннер» */
+  --shadow-card: 0 10px 30px rgba(40, 46, 60, 0.08);
+  --slogan-gradient: linear-gradient(90deg, rgba(102, 102, 102, 0.6) 0%, rgba(40, 46, 60, 0.6) 100%),
+    linear-gradient(90deg, #c7ccd9 0%, #c7ccd9 100%);
+
+  /* Shape (Figma) */
+  --radius-xs: 19px;
+  --radius-sm: 24px;
+  --radius-step: 27px;
+  --radius-img: 30px;
+  --radius-media: 38px;
+  --radius-card: 40px;
+  --radius-pill: 100px;
+
+  /* Type */
+  --font-display: "Gerhaus", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-body: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-bold: 700;
+
+  --fs-h1: clamp(2.5rem, 5.2vw, 6.25rem);           /* 100 */
+  --fs-display: clamp(2.25rem, 4.17vw, 5rem);       /* 80 */
+  --fs-slogan: clamp(1.75rem, 3.125vw, 3.75rem);    /* 60 */
+  --fs-step-num: clamp(1.75rem, 1.98vw, 2.375rem);  /* 38 */
+  --fs-case: clamp(1.375rem, 1.875vw, 2.25rem);     /* 36 */
+  --fs-section: clamp(1.5rem, 1.67vw, 2rem);        /* 32 */
+  --fs-btn-xl: clamp(1.125rem, 1.56vw, 1.875rem);   /* 30 */
+  --fs-lg: clamp(1.25rem, 1.46vw, 1.75rem);         /* 28 */
+  --fs-md: clamp(1.0625rem, 1.25vw, 1.5rem);        /* 24 */
+  --fs-footer: clamp(0.875rem, 1.13vw, 1.353rem);   /* 21.6 */
+  --fs-sm: clamp(0.9375rem, 0.94vw, 1.125rem);      /* 18 */
+  --fs-body: 1rem;
+  --fs-small: 0.875rem;
+  --lh-display: 1.1;
+  --lh-text: 1.2;
+  --lh-body: 1.45;
+
+  /* Layout */
+  --container: 1782px;          /* content width on the 1920 artboard */
+  --container-wide: 1879px;     /* full-bleed banners */
+  --gutter: clamp(16px, 3.6vw, 69px);
+  --gutter-wide: clamp(8px, 1.05vw, 20px);
+  --section-y: clamp(56px, 6.25vw, 120px);
+  --gap: clamp(12px, 1.25vw, 24px);
+  --header-h: clamp(64px, 5.5vw, 104px);
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur: 200ms;
+}

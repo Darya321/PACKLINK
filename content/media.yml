@@ -1,0 +1,145 @@
+# «Медиа» page — Figma 1154:1541.
+#       и интервью, на которые есть права и согласие спикеров.
+#
+# consent: дата письменного согласия спикера на публикацию видео и фото на сайте, YYYY-MM-DD.
+#          consent: "pending" — согласие запрашивается: интервью публикуется с пометкой и ссылкой на источник (source_url).
+#          Пусто (null) = согласия нет: интервью НЕ попадает на сайт (ни в сборку, ни в разметку).
+#          На локальном сервере (ruby serve.rb) такие интервью видны с красной пометкой, чтобы можно было смотреть вёрстку.
+#          Храните сами согласия (подписанный файл или переписку) отдельно от сайта, например в закрытой папке команды.
+# category: news | guides | cases | interviews | trends  (см. tabs)
+# date: YYYY-MM-DD; read: минуты чтения; duration: длительность видео, мин
+# video: путь к файлу (/video/x.mp4) или ссылка на плеер (VK Видео / Rutube / YouTube embed). null = «видео скоро».
+
+title: "Медиа"
+lead: "Разбираемся в материалах и производстве. Говорим с теми, кто создает упаковку, и помогаем принимать решения для бизнеса"
+image: "/images/hero-boxes.png"
+quick_links:
+  - { label: "Актуальные новости отрасли", tab: "news" }
+  - { label: "Кейсы и разборы", tab: "cases" }
+search_label: "Поиск по публикациям"
+search_placeholder: "Найти крафт-бумагу"
+search_button: "Найти"
+tabs_label: "Рубрики"
+tabs:
+  - { id: "", label: "Все публикации" }
+  - { id: "news", label: "Новости" }
+  - { id: "guides", label: "Инструкции" }
+  - { id: "cases", label: "Кейсы" }
+  - { id: "interviews", label: "Интервью" }
+  - { id: "trends", label: "Тренды" }
+
+labels:
+  focus: "в фокусе"
+  actual: "актуальное сейчас"
+  fresh: "самое свежее"
+  interviews: "интервью с лидерами рынка и предпринимателями"
+  prev: "Назад"
+  next: "Вперёд"
+  read: "минут чтения"
+  minutes: "минут"
+  watch: "Смотреть интервью"
+  video_soon: "Видео скоро появится"
+  close: "Закрыть"
+  more: "Показать еще публикации"
+  empty: "В этой рубрике пока нет публикаций"
+  soon: "скоро будет еще больше публикаций"
+  pending_note: "Образовательный материал, PACKLINK ничего не продаёт. Видео и фото опубликованы компанией-источником. Согласие спикера мы запрашиваем и при необходимости сразу уберём материал."
+  source: "Источник"
+
+focus:
+  title: "Картон без лишних слоев: как выбрать и не переплатить"
+  category: "guides"
+  date: "2026-12-04"
+  read: 8
+  image: "/images/news-banner.jpg"
+  href: null
+
+actual:
+  - title: "Автоматизация картонной упаковки"
+    text: "Производители картонной упаковки активнее внедряют автоматизированные линии и цифровые инструменты"
+    category: "news"
+    source: "Гифромир"
+    date: "2026-12-04"
+    read: 8
+    image: "/images/entry-calculator.jpg"
+    size: "wide"
+    href: null
+  - title: "Дизайн и поведение покупателей"
+    text: "Среди заметных направлений дизайна выделяются переосмысленная «новая русскость» и ретро-мотивы"
+    category: "trends"
+    image: "/images/case-thumb-2.jpg"
+    size: "narrow"
+    href: null
+
+fresh_page_size: 7
+fresh:
+  - title: "Меньше краски — больше бумаги"
+    text: "Почему тактильность материала становится главным приёмом в дизайне упаковки"
+    category: "trends"
+    image: "/images/news-banner.jpg"
+    href: "/media/menshe-kraski-bolshe-bumagi/"
+  - title: "Бумажная упаковка в фокусе отраслевых выставок"
+    text: "На какие решения и материалы смотреть закупщику, чтобы привезти с выставки не только каталоги"
+    category: "news"
+    image: "/images/case-main.jpg"
+    href: "/media/bumazhnaya-upakovka-na-vystavkah/"
+  - title: "Хорошая коробка начинается не с дизайна"
+    text: "Демонстрационное интервью с конструктором: о прототипах, испытаниях и разумной экономии"
+    category: "interviews"
+    image: "/images/entry-suppliers.jpg"
+    href: null
+  - title: "Как составить ТЗ на коробку"
+    text: "Размеры, материал, тираж: что сообщить производству, чтобы получить сопоставимые предложения"
+    category: "guides"
+    image: "/images/entry-instructions.jpg"
+    href: null
+  - title: "Одна коробка вместо трёх"
+    text: "Учебный кейс: как унификация размеров может упростить закупки небольшому бренду"
+    category: "cases"
+    image: "/images/case-thumb-2.jpg"
+    href: null
+  - title: "Бумажная защита для хрупкого товара"
+    text: "Учебный кейс: проверяем, где картонный ложемент может заменить пластиковый и какие испытания нужны"
+    category: "cases"
+    image: "/images/entry-calculator.jpg"
+    href: null
+  - title: "Офсет, флексография или цифровая печать?"
+    text: "Выбираем способ печати под тираж, материал и задачу — без универсального победителя"
+    category: "guides"
+    image: "/images/news-banner.jpg"
+    href: null
+  - title: "Вторичное волокно: что спросить у производителя"
+    text: "Разбираем формулировки в спецификациях на картон и документы, которые помогут проверить заявления"
+    category: "guides"
+    image: "/images/entry-suppliers.jpg"
+    href: null
+
+interviews:
+  # Фото и видео реальных людей: на продакшен попадают только с датой согласия в `consent` (см. шапку файла).
+  - title: "Как бизнес по производству упаковки работает в современных реалиях рынка"
+    text: "Трансформация клиентских запросов. Как текущие экономические условия влияют на требования заказчиков из сегментов FMCG, фармацевтики, e-commerce и других отраслей"
+    company: "ГК NEOPOLIS"
+    person: "Анна Авчухова"
+    role: "Директор по маркетингу"
+    avatar: "/images/interviews/avchukhova.jpg"
+    date: "2026-12-01"
+    duration: 16
+    poster: "/images/interviews/neopolis.jpg"
+    video: "https://runtime.video.cloud.yandex.net/player/video/vplv46ao4xmmvg7acnz7"   # плеер со страницы интервью на neopolis.company
+    consent: "pending"
+    source_url: "https://neopolis.company/media-center/kak-biznes-po-proizvodstvu-upakovki-rabotaet-v-sovremennyh-realiyah-rynka-intervyu-s-direktorom-po-marketingu-gk-neopolis-annoj-avchuhovoj"
+    source_label: "neopolis.company"
+  - title: "О бизнесе, упаковочных трендах и тенденциях в пищевой отрасли"
+    text: "Как меняется рынок упаковки, что сейчас востребовано у производителей продуктов питания и куда движется индустрия"
+    company: "RosUpack"
+    org: "МП Технологии"
+    person: "Татьяна Онистратенко"
+    role: "Генеральный директор"
+    avatar: "/images/interviews/onistratenko.jpg"
+    date: "2026-12-02"
+    duration: 28
+    poster: "/images/interviews/rosupack.jpg"
+    video: "https://www.youtube.com/watch?v=9NJsY_T26Ds"   # «RosUpack connect — о бизнесе, упаковочных трендах и тенденциях в пищевой отрасли»
+    consent: "pending"
+    source_url: "https://www.youtube.com/watch?v=9NJsY_T26Ds"
+    source_label: "YouTube"

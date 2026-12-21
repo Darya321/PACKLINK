@@ -1,0 +1,58 @@
+id,group_id,name,sort_order,description
+kraftliner,material_grade,Крафтлайнер,1,Картон для плоских слоёв гофрокартона из первичного волокна
+liner_flat,material_grade,Картон для плоских слоёв,2,Лайнер для наружных слоёв гофрокартона
+fluting,material_grade,Бумага для гофрирования (флютинг),3,Средний гофрированный слой
+profile_b,material_grade,Профиль B,4,Высота волны ~3 мм
+profile_c,material_grade,Профиль C,5,Высота волны ~4 мм
+profile_bc,material_grade,Профиль BC,6,Пятислойный картон из двух волн
+profile_e,material_grade,Профиль E (микрогофра),7,Высота волны ~1–1.5 мм
+profile_n,material_grade,Профиль N (микрогофра),8,Сверхмелкая волна
+t21_t25,material_grade,Трёхслойный Т-21…Т-25,9,Марки по ГОСТ Р 52901-2007
+p31_p33,material_grade,Пятислойный П-31…П-33,10,Марки по ГОСТ Р 52901-2007
+fbb,material_grade,Мелованный FBB,11,Folding Box Board — коробочный картон из первичного волокна
+chrome_ersatz,material_grade,Хром-эрзац,12,Коробочный картон с белым покровным слоем
+pks,material_grade,Переплётный ПКС,13,Переплётный картон
+cosmetics,product_category,Косметика и уход,1,
+food,product_category,Еда и напитки,2,
+clothing,product_category,Одежда и обувь,3,
+electronics,product_category,Электроника,4,
+fragile,product_category,Хрупкие товары,5,"Стекло, керамика, свечи"
+pharma,product_category,Фарма и БАДы,6,
+books,product_category,Книги и полиграфия,7,
+gifts,product_category,Подарки,8,
+marketplace,purpose,Отправка через маркетплейсы,1,
+courier,purpose,Курьерская и почтовая доставка,2,
+transport,purpose,Транспортная тара,3,
+consumer,purpose,Потребительская упаковка,4,
+retail_srp,purpose,Выкладка на полку (SRP),5,Shelf-ready packaging
+gift,purpose,Подарочная упаковка,6,
+fefco_0201,construction,Четырёхклапанный короб (FEFCO 0201),1,
+fefco_0427,construction,Самосборная почтовая коробка (FEFCO 0427),2,
+lid_base,construction,Крышка-дно,3,
+magnet_box,construction,Коробка на магните,4,
+tray,construction,Лоток,5,
+sheet_roll,construction,Лист или рулон,6,Материал без конструкции
+moisture,protection,Влагостойкость,1,
+grease,protection,Жиростойкость,2,
+food_contact,protection,Контакт с пищей,3,
+high_strength,protection,Повышенная прочность,4,
+cushioning,protection,Амортизация,5,
+recyclable,protection,Перерабатываемый материал,6,
+brown,appearance,Бурый (крафт),1,
+white,appearance,Белый,2,
+coated,appearance,Мелованный,3,
+colored,appearance,Цветной,4,
+no_print,finishing,Без печати,1,
+flexo,finishing,Флексопечать,2,
+offset,finishing,Офсетная печать,3,
+digital,finishing,Цифровая печать,4,
+embossing,finishing,Тиснение,5,
+lamination,finishing,Ламинация,6,
+die_cut,finishing,Высечка,7,
+gluing,finishing,Фальцесклейка,8,
+small_run,delivery,Малый тираж (до 500 шт),1,
+wholesale,delivery,Оптовые партии,2,
+russia_delivery,delivery,Доставка по России,3,
+samples,delivery,Изготовление образца,4,
+raw_producer,supplier_type,Производитель картона,1,"Комбинаты и фабрики, выпускающие сам материал"
+packaging_producer,supplier_type,Производитель упаковки,2,"Делают коробки и изделия из картона"

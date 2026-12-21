@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>PACKLINK — структура калькулятора упаковки</title>
+<style>
+  @font-face { font-family: "Gerhaus"; src: url("file:///Users/pelinakdulun2020gmail.com/Desktop/PACKLINK_DEV/public/fonts/Gerhaus.ttf") format("truetype"); }
+  @page { size: A4; margin: 16mm 15mm 18mm; }
+  :root {
+    --text: #393938; --strong: #282e3c; --muted: #5b6170; --accent: #7e2539; --dark: #474b52;
+    --soft: #ecf2fd; --soft2: #d9e3f4; --strong-soft: #b8c8e2; --line: #d5dbe6;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 10pt; line-height: 1.45; color: var(--text); }
+  h1, h2 { font-family: "Gerhaus", "Helvetica Neue", sans-serif; font-weight: 400; text-transform: uppercase; color: var(--text); line-height: 1.05; margin: 0; }
+  h2 { font-size: 22pt; margin: 0 0 4mm; }
+  h3 { font-size: 12.5pt; margin: 6mm 0 2mm; color: var(--strong); }
+  h4 { font-size: 10.5pt; margin: 4mm 0 1.5mm; color: var(--strong); }
+  p { margin: 0 0 2.5mm; }
+  ul, ol { margin: 0 0 3mm; padding-left: 5mm; }
+  li { margin-bottom: 1.2mm; }
+  .section { break-before: page; }
+  .num { display: inline-block; font-family: "Gerhaus", sans-serif; color: var(--accent); margin-right: 3mm; }
+  .lead { font-size: 11.5pt; line-height: 1.4; color: var(--strong); margin-bottom: 5mm; }
+  .muted { color: var(--muted); }
+  .small { font-size: 8.5pt; }
+  .accent { color: var(--accent); }
+
+  /* Cover */
+  .cover { height: 258mm; display: flex; flex-direction: column; justify-content: space-between; }
+  .cover__brand { font-family: "Gerhaus", sans-serif; font-size: 22pt; color: var(--dark); letter-spacing: .5pt; }
+  .cover__brand span { color: var(--accent); }
+  .cover h1 { font-size: 44pt; margin-bottom: 6mm; }
+  .cover__sub { font-size: 14pt; max-width: 150mm; color: var(--strong); }
+  .cover__box { background: var(--soft); border-radius: 6mm; padding: 7mm 8mm; }
+  .cover__box ol { margin: 0; padding-left: 5mm; columns: 2; column-gap: 10mm; }
+  .cover__meta { display: flex; justify-content: space-between; font-size: 9pt; color: var(--muted); }
+
+  /* Blocks */
+  .card { background: var(--soft); border-radius: 4mm; padding: 4.5mm 5mm; margin-bottom: 4mm; break-inside: avoid; }
+  .card--accent { background: var(--accent); color: #fff; }
+  .card--accent h3, .card--accent h4 { color: #fff; }
+  .card--line { background: #fff; border: 1px solid var(--line); }
+  .card > :last-child { margin-bottom: 0; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3.5mm; }
+  .grid2 > .card, .grid3 > .card { margin-bottom: 0; }
+  .tag { display: inline-block; padding: .6mm 2.4mm; border-radius: 10mm; background: var(--soft2); font-size: 8pt; color: var(--strong); margin: 0 1mm 1mm 0; white-space: nowrap; }
+  .tag--ok { background: #e3f1e6; color: #24572f; }
+  .tag--warn { background: #fff1d6; color: #7a4b00; }
+  .tag--no { background: #f6e1e5; color: var(--accent); }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; margin: 1mm 0 4mm; font-size: 8.6pt; }
+  th { text-align: left; font-weight: 500; color: #fff; background: var(--dark); padding: 2mm 2.2mm; }
+  th:first-child { border-top-left-radius: 2mm; } th:last-child { border-top-right-radius: 2mm; }
+  td { padding: 1.8mm 2.2mm; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr { break-inside: avoid; }
+  tbody tr:nth-child(even) td { background: #f7f9fe; }
+  td.group { background: var(--soft) !important; font-weight: 600; color: var(--strong); }
+
+  /* Flow */
+  .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2.5mm; margin: 3mm 0 5mm; }
+  .flow__step { position: relative; background: var(--soft); border-radius: 4mm; padding: 3.5mm 3mm; min-height: 34mm; }
+  .flow__step b { display: block; font-family: "Gerhaus", sans-serif; font-weight: 400; color: var(--accent); font-size: 15pt; }
+  .flow__step strong { display: block; color: var(--strong); margin: 1mm 0; }
+  .flow__step span { font-size: 8.3pt; color: var(--muted); }
+  .flow__step:not(:last-child)::after { content: "→"; position: absolute; right: -2.6mm; top: 12mm; color: var(--accent); font-size: 11pt; }
+
+  .pipeline { display: flex; align-items: stretch; gap: 2mm; margin: 2mm 0 4mm; }
+  .pipeline div { flex: 1; border: 1.2px solid var(--strong-soft); border-radius: 3mm; padding: 2.5mm; font-size: 8.5pt; text-align: center; background: #fff; }
+  .pipeline div strong { display: block; color: var(--strong); font-size: 9pt; }
+  .pipeline i { align-self: center; font-style: normal; color: var(--accent); }
+
+  .formula { font-family: "Menlo", "SF Mono", monospace; font-size: 8.4pt; background: #fff; border: 1px dashed var(--strong-soft); border-radius: 3mm; padding: 2.5mm 4mm; margin: 1mm 0 3mm; line-height: 1.5; }
+
+  /* Wireframe */
+  .wire { border: 1.2px solid var(--strong-soft); border-radius: 4mm; padding: 4mm; background: #fff; break-inside: avoid; }
+  .wire__bar { display: flex; gap: 2mm; margin-bottom: 3mm; }
+  .wire__bar span { flex: 1; height: 2mm; border-radius: 2mm; background: var(--soft2); }
+  .wire__bar span.on { background: var(--accent); }
+  .wire__row { display: flex; gap: 3mm; margin-bottom: 2.5mm; }
+  .wire__field { flex: 1; border-radius: 2.5mm; background: var(--soft); padding: 2mm 3mm; font-size: 8.3pt; color: var(--muted); }
+  .wire__chip { border-radius: 10mm; padding: 1.5mm 3mm; font-size: 8.3pt; background: var(--soft); }
+  .wire__chip.on { background: var(--accent); color: #fff; }
+  .wire__btn { display: inline-block; border-radius: 10mm; padding: 2mm 5mm; background: var(--accent); color: #fff; font-size: 8.5pt; }
+  .wire__btn--ghost { background: var(--soft); color: var(--strong); }
+  .wire__price { font-family: "Gerhaus", sans-serif; font-size: 18pt; color: var(--strong); }
+  .bar { display: flex; height: 4mm; border-radius: 2mm; overflow: hidden; margin: 1.5mm 0 1mm; }
+  .bar span { display: block; }
+
+  .footnote { margin-top: 6mm; padding-top: 3mm; border-top: 1px solid var(--line); font-size: 8pt; color: var(--muted); }
+  .check li { list-style: none; position: relative; padding-left: 1mm; }
+  .check { padding-left: 4mm; }
+  .check li::before { content: "✓"; position: absolute; left: -4mm; color: var(--accent); font-weight: 700; }
+  .tight .lead { margin-bottom: 3mm; }
+  .tight h3 { margin: 3.5mm 0 1.5mm; }
+  .tight .card { padding: 3.5mm 4.5mm; }
+  .tight td { padding: 1.3mm 2mm; }
+  .tight .wire { padding: 3mm 4mm; }
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<section class="cover">
+  <div class="cover__brand">pack<span>l</span>ink</div>
+  <div>
+    <h1>Калькулятор<br>упаковки</h1>
+    <p class="cover__sub">Что учесть, чтобы предприниматель без технолога за 3–5 минут понял, какая упаковка ему нужна, сколько она примерно стоит и у кого её заказать</p>
+  </div>
+  <div class="cover__box">
+    <p><strong>Внутри</strong></p>
+    <ol>
+      <li>Главные принципы</li>
+      <li>Путь пользователя: 5 шагов</li>
+      <li>Все переменные и как о них спрашивать</li>
+      <li>Взаимосвязи: правила «если → то»</li>
+      <li>Модель расчёта цены</li>
+      <li>Сравнение поставщиков</li>
+      <li>Наши 18 поставщиков: что можем сравнить уже сейчас</li>
+      <li>Каких данных не хватает и как их собрать</li>
+      <li>Экраны: ввод и результат</li>
+      <li>Как не напугать пользователя: чек-лист</li>
+      <li>План запуска по этапам</li>
+      <li>Вопросы, которые нужно решить команде</li>
+    </ol>
+  </div>
+  <div class="cover__meta"><span>Рабочий документ для команды PACKLINK</span><span>Версия от 14.12.2026</span></div>
+</section>
+
+<!-- ============ 1. PRINCIPLES ============ -->
+<section class="section">
+  <h2><span class="num">01</span>Главные принципы</h2>
+  <p class="lead">Пользователь калькулятора — владелец небольшого бизнеса или менеджер, который упаковку заказывает впервые или редко. Он знает свой товар, тираж и бюджет, но не знает слов «профиль E», «FEFCO 0427» и «приладка». Калькулятор переводит его задачу на язык производства и обратно.</p>
+
+  <div class="grid2">
+    <div class="card">
+      <h4>1. Спрашиваем про товар, а не про картон</h4>
+      <p>«Что вы отправляете и как» вместо «выберите марку картона». Материал и конструкцию калькулятор предлагает сам, а знающий пользователь может их поменять.</p>
+    </div>
+    <div class="card">
+      <h4>2. У каждого вопроса есть «Не знаю»</h4>
+      <p>Если человек не знает ответ, ставим типичное значение и честно помечаем: «приняли по умолчанию — уточните позже». Расчёт не должен останавливаться.</p>
+    </div>
+    <div class="card">
+      <h4>3. Результат — вилка, а не одна цифра</h4>
+      <p>До запроса поставщику точной цены не бывает. Показываем «от … до …» за штуку и за партию и объясняем, от чего зависит разброс.</p>
+    </div>
+    <div class="card">
+      <h4>4. Видно, из чего складывается цена</h4>
+      <p>Материал, печать, разовая подготовка (штамп, клише), доставка. Тогда понятно, что можно «покрутить»: например, увеличить тираж или убрать печать.</p>
+    </div>
+    <div class="card">
+      <h4>5. Сравниваем всех по одной линейке</h4>
+      <p>У каждого поставщика одинаковые поля: цена, минимальный тираж, срок, доставка, что умеет. Пустое поле — «нет данных», а не догадка.</p>
+    </div>
+    <div class="card">
+      <h4>6. Честно про источники</h4>
+      <p>У каждой цифры есть пометка: «прайс поставщика от даты», «средняя по рынку» или «оценка PACKLINK». Это требование и дисклеймера сайта: расчёты предварительные.</p>
+    </div>
+  </div>
+
+  <div class="card card--accent" style="margin-top:4mm">
+    <h4>Что получает человек в конце</h4>
+    <p>Рекомендуемая упаковка с объяснением «почему» → вилка цены с разбивкой → 3–5 подходящих поставщиков в одной таблице → одна заявка сразу нескольким поставщикам (как обещает главная: «Заявка уходит сразу нескольким компаниям»).</p>
+  </div>
+</section>
+
+<!-- ============ 2. USER FLOW ============ -->
+<section class="section">
+  <h2><span class="num">02</span>Путь пользователя</h2>
+  <p class="lead">Пять коротких шагов, на каждом 2–5 вопросов. Цена-вилка пересчитывается сразу, начиная со второго шага, — человек видит, как его ответы влияют на результат.</p>
+
+  <div class="flow">
+    <div class="flow__step"><b>1</b><strong>Товар</strong><span>Что упаковываем: категория, размер, вес, хрупкость</span></div>
+    <div class="flow__step"><b>2</b><strong>Задача</strong><span>Для чего: маркетплейс, почта, витрина, подарок, перевозка</span></div>
+    <div class="flow__step"><b>3</b><strong>Тираж и вид</strong><span>Сколько штук, как часто, нужна ли печать и отделка</span></div>
+    <div class="flow__step"><b>4</b><strong>Поставка</strong><span>Куда везти, к какому сроку, нужен ли образец</span></div>
+    <div class="flow__step"><b>5</b><strong>Результат</strong><span>Упаковка, вилка цены, сравнение поставщиков, заявка</span></div>
+  </div>
+
+  <h3>Что происходит «под капотом»</h3>
+  <div class="pipeline">
+    <div><strong>Ответы</strong>товар, задача, тираж, город</div><i>→</i>
+    <div><strong>Подбор упаковки</strong>конструкция + материал + внутренний размер</div><i>→</i>
+    <div><strong>Фильтр поставщиков</strong>кто это умеет и берёт такой тираж</div><i>→</i>
+    <div><strong>Расчёт</strong>материал, печать, подготовка, доставка</div><i>→</i>
+    <div><strong>Сравнение</strong>одна таблица, сортировка по цене / сроку / близости</div>
+  </div>
+
+  <h3>Два режима для разных людей</h3>
+  <div class="grid2">
+    <div class="card">
+      <h4>«Помогите выбрать» (по умолчанию)</h4>
+      <p>Для тех, кто не знает материалов. Все вопросы — про товар и задачу. Упаковку калькулятор подбирает сам.</p>
+    </div>
+    <div class="card card--line">
+      <h4>«Я знаю, что мне нужно»</h4>
+      <p>Для опытных закупщиков. Сразу выбрать материал (вкладки как на странице «Материалы»), марку, конструкцию и размер. Шаги 1–2 пропускаются.</p>
+    </div>
+  </div>
+  <p class="small muted">Вход в калькулятор возможен и со страницы «Материалы»: кнопка «Посчитать» в карточке открывает калькулятор с уже выбранным материалом и поставщиком.</p>
+</section>
+
+<!-- ============ 3. VARIABLES ============ -->
+<section class="section">
+  <h2><span class="num">03</span>Переменные</h2>
+  <p class="lead">Полная карта того, что влияет на результат. Колонка «Как спрашиваем» — формулировка для интерфейса, «По умолчанию» — что подставляем при ответе «Не знаю».</p>
+
+  <table>
+    <thead><tr><th style="width:21%">Переменная</th><th style="width:30%">Как спрашиваем</th><th style="width:29%">На что влияет</th><th>По умолчанию</th></tr></thead>
+    <tbody>
+      <tr><td class="group" colspan="4">Шаг 1. Товар</td></tr>
+      <tr><td>Категория товара</td><td>Плитки: косметика, еда, одежда, электроника, хрупкое, фарма, книги, подарки</td><td>Требования (контакт с пищей, жир, влага), типичная конструкция</td><td>«Другое» — без особых требований</td></tr>
+      <tr><td>Размер товара Д×Ш×В, мм</td><td>Три поля + картинка коробки, где подсвечивается текущий размер. Подсказка «измерьте вместе с вложениями»</td><td>Внутренний размер коробки, площадь развёртки → расход материала</td><td>Нет: без размера только вилка «по рынку»</td></tr>
+      <tr><td>Вес одной единицы</td><td>Поле в граммах / кг, переключатель единиц</td><td>Прочность: слойность и профиль картона</td><td>Типичный вес для категории</td></tr>
+      <tr><td>Хрупкость</td><td>3 уровня с примерами: «не бьётся» (одежда), «аккуратно» (косметика), «бьётся» (стекло, керамика)</td><td>Профиль/слойность, вставки, амортизация</td><td>«Аккуратно»</td></tr>
+      <tr><td>Особые условия</td><td>Галочки: контакт с едой, жирное, влажная среда, холод</td><td>Материал, покрытие, сертификаты поставщика</td><td>Ничего не отмечено</td></tr>
+      <tr><td>Сколько товаров в одной коробке</td><td>Число</td><td>Размер и вес содержимого</td><td>1</td></tr>
+
+      <tr><td class="group" colspan="4">Шаг 2. Задача упаковки</td></tr>
+      <tr><td>Назначение</td><td>Плитки: маркетплейс, курьер / почта, полка в магазине, подарок, перевозка партии</td><td>Конструкция, прочность, внешний вид, требования площадки</td><td>Курьер / почта</td></tr>
+      <tr><td>Конструкция</td><td>Предлагаем 1–2 варианта с картинками: короб с клапанами, самосборная коробка, крышка-дно, на магните, лоток</td><td>Развёртка, штамп, сборка</td><td>Выбирается по назначению</td></tr>
+      <tr><td>Внешний вид</td><td>Бурый крафт / белый / мелованный / цветной</td><td>Материал и цена</td><td>Бурый крафт</td></tr>
+
+      <tr><td class="group" colspan="4">Шаг 3. Тираж и оформление</td></tr>
+      <tr><td>Тираж</td><td>Число + быстрые кнопки 100 / 500 / 1 000 / 5 000 / 10 000</td><td>Цена за штуку, кто из поставщиков возьмёт заказ, технология печати</td><td>500</td></tr>
+      <tr><td>Регулярность</td><td>Разово / раз в месяц / раз в квартал</td><td>Окупаемость штампа и клише, переговорная позиция</td><td>Разово</td></tr>
+      <tr><td>Печать</td><td>Без печати / логотип в 1–2 цвета / полноцветная картинка</td><td>Технология (флексо, офсет, цифра), разовые затраты</td><td>Без печати</td></tr>
+      <tr><td>Где печать</td><td>Схема коробки, клик по сторонам: снаружи, внутри, сколько сторон</td><td>Площадь запечатки</td><td>1 сторона снаружи</td></tr>
+      <tr><td>Отделка</td><td>Галочки: ламинация, тиснение, окно, ручка, вставка-ложемент</td><td>Цена, срок, круг поставщиков</td><td>Без отделки</td></tr>
+
+      <tr><td class="group" colspan="4">Шаг 4. Поставка</td></tr>
+      <tr><td>Город доставки</td><td>Поле с подсказками городов</td><td>Стоимость доставки, сортировка поставщиков по близости</td><td>Москва (уточнить у команды)</td></tr>
+      <tr><td>Способ получения</td><td>Самовывоз / транспортная компания / доставка поставщика</td><td>Строка «доставка» в цене</td><td>Транспортная компания</td></tr>
+      <tr><td>Нужно к дате</td><td>Календарь или «не срочно»</td><td>Отсекаем поставщиков, которые не успеют; срочность = наценка</td><td>Не срочно</td></tr>
+      <tr><td>Образец</td><td>Нужен ли образец до тиража</td><td>Срок и разовая стоимость</td><td>Да для первого заказа</td></tr>
+
+      <tr><td class="group" colspan="4">Необязательно: приоритеты</td></tr>
+      <tr><td>Что важнее</td><td>Ползунок или выбор одного: дешевле / быстрее / красивее / ближе</td><td>Порядок поставщиков в сравнении</td><td>Дешевле</td></tr>
+      <tr><td>Бюджет</td><td>«Хочу уложиться в … ₽ за штуку»</td><td>Подсветка вариантов, которые укладываются, и подсказка, чем пожертвовать</td><td>Не задан</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============ 4. RULES ============ -->
+<section class="section">
+  <h2><span class="num">04</span>Взаимосвязи: правила «если → то»</h2>
+  <p class="lead">Это ядро калькулятора. Правила хранятся отдельной таблицей (не в коде), чтобы технолог или редактор мог их править. Конкретные пороги веса и размеров — <span class="accent">задаёт технолог</span>; ниже логика, а не готовые цифры.</p>
+
+  <table>
+    <thead><tr><th style="width:36%">Если пользователь ответил…</th><th style="width:40%">…то калькулятор</th><th>Почему</th></tr></thead>
+    <tbody>
+      <tr><td class="group" colspan="3">Прочность и материал</td></tr>
+      <tr><td>Тяжёлый товар или «бьётся»</td><td>Предлагает трёхслойный гофрокартон профиля B/C, при большом весе — пятислойный (BC, марки П-31…П-33); добавляет вставку</td><td>Чем выше нагрузка, тем больше слоёв и выше волна</td></tr>
+      <tr><td>Лёгкий товар, важен внешний вид</td><td>Микрогофрокартон (профиль E, N) или коробочный картон (мелованный FBB, хром-эрзац)</td><td>Тонкая стенка, хорошо печатается</td></tr>
+      <tr><td>Подарок, премиум</td><td>Переплётный картон, конструкции крышка-дно или на магните</td><td>Жёсткая коробка, оклейка дизайнерской бумагой</td></tr>
+      <tr><td>Контакт с едой / жирное / влажное</td><td>Оставляет только материалы и поставщиков с подтверждённым «контакт с пищей» / «влагостойкость»</td><td>Требования безопасности; без подтверждения — не предлагаем</td></tr>
+      <tr><td>Перевозка партии (транспортная тара)</td><td>Короб с клапанами из гофрокартона, без печати или флексо 1–2 цвета</td><td>Самый дешёвый способ защитить товар в дороге</td></tr>
+
+      <tr><td class="group" colspan="3">Конструкция</td></tr>
+      <tr><td>Маркетплейс</td><td>Короб с четырьмя клапанами или самосборная коробка; предупреждение «проверьте требования вашей площадки к упаковке»</td><td>У площадок свои правила; мы их не дублируем, а отсылаем к первоисточнику</td></tr>
+      <tr><td>Почта / курьер, хочется «вау» при распаковке</td><td>Самосборная почтовая коробка из микрогофры</td><td>Не нужен скотч, хорошо смотрится</td></tr>
+      <tr><td>Полка в магазине</td><td>Коробка из коробочного картона или SRP-лоток</td><td>Выкладка без перекладки товара</td></tr>
+
+      <tr><td class="group" colspan="3">Тираж и печать</td></tr>
+      <tr><td>Маленький тираж</td><td>Цифровая печать или без печати; стандартные размеры; только поставщики с подходящим минимальным тиражом</td><td>Штамп и клише не окупаются на малой партии</td></tr>
+      <tr><td>Большой тираж или регулярные заказы</td><td>Флексо (гофро) или офсет (коробочный картон), индивидуальный штамп</td><td>Разовые затраты делятся на много штук — цена за штуку падает</td></tr>
+      <tr><td>Тираж меньше минимального у поставщика</td><td>Не прячет поставщика, а показывает «минимум от N шт» и пересчитывает цену на N</td><td>Человек сам решит, взять ли больше</td></tr>
+      <tr><td>Полноцветная печать на гофрокартоне</td><td>Предупреждение о цене и сроке; альтернатива — наклейка или печать на микрогофре</td><td>Дорогая и сложная технология для толстого картона</td></tr>
+
+      <tr><td class="group" colspan="3">Поставка</td></tr>
+      <tr><td>Поставщик далеко от города доставки</td><td>Добавляет доставку в цену и опускает в сортировке «ближе»</td><td>Коробки лёгкие, но объёмные: везти далеко невыгодно</td></tr>
+      <tr><td>Срок раньше, чем успевает поставщик</td><td>Скрывает поставщика в режиме «успеет к дате», показывает «можно с наценкой» при наличии данных</td><td>Не обещаем невозможного</td></tr>
+    </tbody>
+  </table>
+
+  <div class="card">
+    <h4>Как это показать человеку</h4>
+    <p>Рядом с рекомендацией — строка «Почему так»: «Вы выбрали “бьётся” и 1,2 кг → нужен трёхслойный гофрокартон, микрогофра может не выдержать». Если человек сам меняет материал на более слабый, показываем мягкое предупреждение, но не запрещаем.</p>
+  </div>
+</section>
+
+<!-- ============ 5. PRICE MODEL ============ -->
+<section class="section tight">
+  <h2><span class="num">05</span>Модель расчёта цены</h2>
+  <p class="lead">Цена партии складывается из четырёх частей. Две из них зависят от тиража (материал, печать), одна — разовая (подготовка), одна — от расстояния и объёма (доставка).</p>
+
+  <div class="formula">
+    Цена партии  = Материал + Печать и отделка + Разовая подготовка + Доставка<br>
+    Материал     = площадь развёртки × цена м² материала × (1 + доля отходов) × тираж<br>
+    Печать       = (цена за оттиск × число сторон) × тираж  — по выбранной технологии<br>
+    Подготовка   = штамп + клише / формы + приладка + образец  — не зависит от тиража<br>
+    Доставка     = f(объём партии, вес, расстояние, способ)<br>
+    Цена за штуку = Цена партии ÷ тираж
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h4>Размер → развёртка</h4>
+      <p>Внутренний размер = размер товара + зазор (задаёт технолог). Для короба с клапанами (FEFCO 0201) лист примерно такой:</p>
+      <p class="small">длина ≈ 2 × (Д + Ш) + клапан склейки<br>ширина ≈ В + Ш</p>
+      <p class="small muted">Для каждой конструкции своя формула — хранить в таблице конструкций. Плюс учитывать максимальный формат листа у поставщика.</p>
+    </div>
+    <div class="card">
+      <h4>Тираж → цена за штуку</h4>
+      <p>У поставщиков цена ступенчатая: до 500, 500–1 000, 1 000–5 000 и т. д. В базе это отдельная таблица «ступени цены». Калькулятор берёт ступень под тираж и показывает подсказку: «при 1 000 шт будет на N % дешевле за штуку».</p>
+    </div>
+  </div>
+
+  <h3>Откуда берутся ставки — три уровня точности</h3>
+  <table>
+    <thead><tr><th style="width:22%">Уровень</th><th style="width:38%">Источник</th><th style="width:20%">Как помечаем</th><th>Когда используем</th></tr></thead>
+    <tbody>
+      <tr><td><span class="tag tag--ok">Точно</span></td><td>Прайс или ответ конкретного поставщика с датой</td><td>«Прайс поставщика, дата»</td><td>Когда поставщик дал данные</td></tr>
+      <tr><td><span class="tag tag--warn">Ориентир</span></td><td>Средняя по рынку: медиана по прайсам нескольких поставщиков материала</td><td>«Средняя по рынку»</td><td>Нет прайса конкретного поставщика</td></tr>
+      <tr><td><span class="tag tag--no">Нет данных</span></td><td>—</td><td>«Цена по запросу»</td><td>Ставок нет вообще — предлагаем отправить заявку</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Как показать результат</h3>
+  <div class="wire">
+    <p class="small muted" style="margin-bottom:1mm">Пример отображения (цифры условные, только для макета)</p>
+    <div class="wire__price">от ХХ до YY ₽ <span class="small muted" style="font-family:Helvetica Neue">за штуку · тираж 1 000</span></div>
+    <div class="bar">
+      <span style="width:52%;background:#7e2539"></span><span style="width:18%;background:#b8c8e2"></span><span style="width:20%;background:#474b52"></span><span style="width:10%;background:#d9e3f4"></span>
+    </div>
+    <p class="small"><span class="tag"><span style="color:#7e2539">■</span> Материал</span> <span class="tag"><span style="color:#b8c8e2">■</span> Печать</span> <span class="tag"><span style="color:#474b52">■</span> Подготовка (разово)</span> <span class="tag"><span style="color:#d9e3f4">■</span> Доставка</span></p>
+    <p class="small">Подсказки: «Без печати — дешевле на …» · «При 5 000 шт — дешевле на … за штуку» · «Подготовка разовая: при повторном заказе её не будет»</p>
+  <p class="small muted" style="margin:2mm 0 0">Почему вилка, а не точная цена: разные поставщики, разная доля отходов, неточные размеры, сезонные цены на картон. Чем больше ответов «знаю точно» и чем свежее прайсы, тем у́же вилка. Ширину вилки можно показывать как «точность расчёта».</p>
+  </div>
+</section>
+
+<!-- ============ 6. COMPARISON ============ -->
+<section class="section">
+  <h2><span class="num">06</span>Сравнение поставщиков</h2>
+  <p class="lead">Сравнение — это два шага: сначала отсекаем тех, кто точно не подходит, потом сортируем оставшихся. Важно не прятать «почти подходящих», а объяснять, чего не хватает.</p>
+
+  <div class="grid2">
+    <div class="card">
+      <h4>Жёсткие фильтры — «может или не может»</h4>
+      <ul>
+        <li>делает нужный материал и конструкцию;</li>
+        <li>умеет нужную печать и отделку;</li>
+        <li>есть подтверждение особых требований (еда, влага);</li>
+        <li>размер помещается в его формат;</li>
+        <li>берёт такой тираж (или показываем «минимум от N»);</li>
+        <li>доставляет в город или есть самовывоз.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Сортировка — «кто лучше»</h4>
+      <ul>
+        <li>цена за штуку (середина вилки);</li>
+        <li>срок изготовления;</li>
+        <li>расстояние / стоимость доставки;</li>
+        <li>полнота данных (свежий прайс выше, чем «по запросу»);</li>
+        <li>оценки PACKLINK: прочность, печать, стоимость.</li>
+      </ul>
+      <p class="small muted">Порядок задаёт приоритет пользователя: «дешевле / быстрее / ближе / красивее».</p>
+    </div>
+  </div>
+
+  <h3>Таблица сравнения на экране результата</h3>
+  <table>
+    <thead><tr><th>Поставщик</th><th>Цена / шт</th><th>Партия</th><th>Мин. тираж</th><th>Срок</th><th>Доставка</th><th>Печать</th><th>Совпадение</th><th>Данные</th></tr></thead>
+    <tbody>
+      <tr><td>Поставщик А</td><td>вилка</td><td>вилка</td><td>от N шт</td><td>N дней</td><td>город, ₽</td><td>флексо</td><td><span class="tag tag--ok">всё</span></td><td>прайс, дата</td></tr>
+      <tr><td>Поставщик Б</td><td>вилка</td><td>вилка</td><td>от N шт</td><td>—</td><td>город</td><td>офсет</td><td><span class="tag tag--warn">нет образца</span></td><td>по рынку</td></tr>
+      <tr><td>Поставщик В</td><td colspan="2">по запросу</td><td>—</td><td>—</td><td>город</td><td>—</td><td><span class="tag tag--warn">не всё известно</span></td><td>каталог</td></tr>
+    </tbody>
+  </table>
+  <p class="small">Строки — поставщики, столбцы — одни и те же критерии для всех. Галочками выбираем, кому отправить заявку; заявка уходит сразу нескольким.</p>
+
+  <h3>Оценки «Прочность / Печать / Стоимость» — нужна методика</h3>
+  <p>На карточках материалов в макете есть три шкалы. Чтобы они были честными и одинаковыми для всех, предлагаем считать их по правилам, а не «на глаз»:</p>
+  <ul>
+    <li><strong>Прочность</strong> — по марке и слойности картона (для гофро — по марке ГОСТ: Т-21…Т-25, П-31…П-33 и по результатам испытаний на сжатие, если поставщик их даёт).</li>
+    <li><strong>Печать</strong> — по технологиям, которые есть у поставщика (без печати → флексо → офсет / цифра + отделка).</li>
+    <li><strong>Стоимость</strong> — положение цены поставщика относительно медианы по этому материалу (5 = заметно дешевле медианы).</li>
+  </ul>
+  <p class="small muted">Пока данных нет, шкалы показываем как «нет данных» — так сейчас и сделано на сайте.</p>
+</section>
+
+<!-- ============ 7. OUR SUPPLIERS ============ -->
+<section class="section">
+  <h2><span class="num">07</span>Наши поставщики</h2>
+  <p class="lead">В базе 18 компаний и 23 карточек «поставщик × материал». Все данные — из открытых источников, у каждой компании есть ссылка на источник. Цен пока нет ни у одной карточки.</p>
+
+  <div class="card card--accent">
+    <h4>Важный вывод для калькулятора</h4>
+    <p>Поставщики делятся на две разные группы, и сравнивать их в одной таблице нельзя. <strong>Производители картона</strong> (комбинаты) продают материал рулонами и тоннами — переработчикам, а не предпринимателю. <strong>Производители упаковки</strong> делают готовые коробки — это и есть те, с кем калькулятор сравнивает цены. Комбинаты полезны в другой роли: объяснять, из какого сырья сделан картон, и для крупных закупщиков.</p>
+  </div>
+
+  <h3>Производители упаковки <span class="muted small">(13)</span></h3>
+  <p class="small muted">Делают готовые коробки — их и сравнивает калькулятор.</p>
+  <table>
+    <thead><tr><th style="width:26%">Компания</th><th style="width:20%">Где</th><th style="width:26%">Что делает (материалы)</th><th style="width:12%">Мин. тираж</th><th>Данные</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>«Архбум»</strong></td>
+        <td>Москва</td>
+        <td><span class="tag">Гофрокартон</span></td>
+        <td>—</td>
+        <td class="small">каталог · <span class="accent">нужно уточнить</span></td>
+      </tr>
+      <tr>
+        <td><strong>Группа «Готэк»</strong></td>
+        <td>Железногорск, Курская обл.</td>
+        <td><span class="tag">Гофрокартон</span></td>
+        <td>—</td>
+        <td class="small">сайт компании, есть сайт</td>
+      </tr>
+      <tr>
+        <td><strong>Павлово-Посадский гофрокомбинат</strong></td>
+        <td>Павловский Посад, Московская обл.</td>
+        <td><span class="tag">Гофрокартон</span></td>
+        <td>—</td>
+        <td class="small">каталог, есть сайт · <span class="accent">нужно уточнить</span></td>
+      </tr>
+      <tr>
+        <td><strong>Набережночелнинский КБК им. С. П. Титова</strong></td>
+        <td>Набережные Челны, Республика Татарстан</td>
+        <td><span class="tag">Гофрокартон</span><span class="tag">Крафт-картон</span></td>
+        <td>—</td>
+        <td class="small">СМИ / пресс-релиз · <span class="accent">нужно уточнить</span></td>
+      </tr>
+      <tr>
+        <td><strong>«КартонУпак»</strong></td>
+        <td>Щёлково, Московская обл.</td>
+        <td><span class="tag">Гофрокартон</span><span class="tag">Микрогофрокартон</span></td>
+        <td>—</td>
+        <td class="small">каталог · <span class="accent">нужно уточнить</span></td>
+      </tr>
+      <tr>
+        <td><strong>«Мультиформ»</strong></td>
+        <td>Санкт-Петербург</td>
+        <td><span class="tag">Микрогофрокартон</span></td>
+        <td>—</td>
+        <td class="small">каталог, есть сайт · <span class="accent">нужно уточнить</span></td>
+      </tr>
+      <tr>
+        <td><strong>«Ново Пакаджинг»</strong></td>
+        <td>—</td>
+        <td><span class="tag">Микрогофрокартон</span></td>
+        <td>—</td>
+        <td class="small">каталог · <span class="accent">нужно уточнить</span></td>
+      </tr>
+      <tr>
+        <td><strong>Pakkhaus</strong></td>
+        <td>Москва</td>
+        <td><span class="tag">Переплётный картон</span></td>
+        <td>от 200 шт</td>
+        <td class="small">каталог</td>
+      </tr>
+      <tr>
+        <td><strong>«Хорошая Упаковка»</strong></td>
+        <td>—</td>
+        <td><span class="tag">Переплётный картон</span></td>
+        <td>—</td>
+        <td class="small">каталог · <span class="accent">нужно уточнить</span></td>
+      </tr>
+      <tr>
+        <td><strong>«Звёздная полиграфия»</strong></td>
+        <td>Москва</td>
+        <td><span class="tag">Переплётный картон</span></td>
+        <td>—</td>
+        <td class="small">каталог · <span class="accent">нужно уточнить</span></td>
+      </tr>
+      <tr>
+        <td><strong>«Стильная упаковка»</strong></td>
+        <td>Москва</td>
+        <td><span class="tag">Переплётный картон</span></td>
+        <td>—</td>
+        <td class="small">каталог · <span class="accent">нужно уточнить</span></td>
+      </tr>
+      <tr>
+        <td><strong>ИП Венедиктов А. С.</strong></td>
+        <td>Москва</td>
+        <td><span class="tag">Переплётный картон</span><span class="tag">Микрогофрокартон</span></td>
+        <td>—</td>
+        <td class="small">каталог · <span class="accent">нужно уточнить</span></td>
+      </tr>
+      <tr>
+        <td><strong>«ГофроЕвроПак»</strong></td>
+        <td>Москва</td>
+        <td><span class="tag">Гофрокартон</span></td>
+        <td>—</td>
+        <td class="small">каталог · <span class="accent">нужно уточнить</span></td>
+      </tr>
+    </tbody>
+  </table>
+  <h3>Производители картона <span class="muted small">(5)</span></h3>
+  <p class="small muted">Комбинаты и фабрики: продают материал, а не коробки. Для справки «из чего сделано» и крупных закупок.</p>
+  <table>
+    <thead><tr><th style="width:26%">Компания</th><th style="width:20%">Где</th><th style="width:26%">Что делает (материалы)</th><th style="width:12%">Мин. тираж</th><th>Данные</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>КБК «Кама»</strong></td>
+        <td>Краснокамск, Пермский край</td>
+        <td><span class="tag">Коробочный картон</span></td>
+        <td>—</td>
+        <td class="small">СМИ / пресс-релиз, есть сайт</td>
+      </tr>
+      <tr>
+        <td><strong>Группа «Илим»</strong></td>
+        <td>Санкт-Петербург, Архангельская, Иркутская, Ленинградская обл.</td>
+        <td><span class="tag">Крафт-картон</span></td>
+        <td>—</td>
+        <td class="small">СМИ / пресс-релиз, есть сайт · <span class="accent">нужно уточнить</span></td>
+      </tr>
+      <tr>
+        <td><strong>Архангельский ЦБК</strong></td>
+        <td>Новодвинск, Архангельская обл.</td>
+        <td><span class="tag">Крафт-картон</span></td>
+        <td>—</td>
+        <td class="small">каталог, есть сайт</td>
+      </tr>
+      <tr>
+        <td><strong>ПК «ИГНИС»</strong></td>
+        <td>Москва</td>
+        <td><span class="tag">Гофрокартон</span><span class="tag">Микрогофрокартон</span></td>
+        <td>—</td>
+        <td class="small">каталог · <span class="accent">нужно уточнить</span></td>
+      </tr>
+      <tr>
+        <td><strong>Алексинская бумажно-картонная фабрика</strong></td>
+        <td>Алексин, Тульская обл.</td>
+        <td><span class="tag">Переплётный картон</span><span class="tag">Коробочный картон</span></td>
+        <td>—</td>
+        <td class="small">каталог, есть сайт</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Покрытие по материалам</h3>
+  <table>
+    <thead><tr><th style="width:26%">Материал</th><th style="width:16%">Карточек</th><th>Кого можно сравнить в калькуляторе (производители упаковки)</th></tr></thead>
+    <tbody>
+      <tr><td>Крафт-картон</td><td>3</td><td><span class="tag tag--no">пока никого — только комбинаты</span></td></tr>
+      <tr><td>Гофрокартон</td><td>7</td><td>«Архбум», Группа «Готэк», Павлово-Посадский гофрокомбинат, Набережночелнинский КБК им. С. П. Титова, «КартонУпак», «ГофроЕвроПак»</td></tr>
+      <tr><td>Микрогофрокартон</td><td>5</td><td>«КартонУпак», «Мультиформ», «Ново Пакаджинг», ИП Венедиктов А. С.</td></tr>
+      <tr><td>Коробочный картон</td><td>2</td><td><span class="tag tag--no">пока никого — только комбинаты</span></td></tr>
+      <tr><td>Переплётный картон</td><td>6</td><td>Pakkhaus, «Хорошая Упаковка», «Звёздная полиграфия», «Стильная упаковка», ИП Венедиктов А. С.</td></tr>
+    </tbody>
+  </table>
+  <p class="small muted">Таблицы собраны автоматически из базы сайта (data/*.csv) на 14.12.2026. «Нужно уточнить» — в базе есть пометка TODO: нет сайта, юрлица или актуальных данных.</p>
+</section>
+
+<!-- ============ 8. DATA GAPS ============ -->
+<section class="section">
+  <h2><span class="num">08</span>Каких данных не хватает</h2>
+  <p class="lead">Сейчас база отвечает на вопрос «кто это делает». Чтобы калькулятор отвечал «сколько стоит и когда будет», от каждого производителя упаковки нужны данные ниже. В открытом доступе их почти нет — собираем анкетой.</p>
+
+  <table>
+    <thead><tr><th style="width:30%">Что нужно</th><th style="width:16%">Есть сейчас</th><th style="width:30%">Для какого расчёта</th><th>Как получить</th></tr></thead>
+    <tbody>
+      <tr><td>Ступени цены по тиражу (за шт или за м²) для типовой коробки</td><td><span class="tag tag--no">0 из 23</span></td><td>Цена за штуку и за партию</td><td>Анкета / прайс</td></tr>
+      <tr><td>Минимальный тираж</td><td><span class="tag tag--warn">1 из 18</span></td><td>Фильтр «возьмёт ли заказ»</td><td>Анкета</td></tr>
+      <tr><td>Срок изготовления (образец и тираж)</td><td><span class="tag tag--no">нет</span></td><td>Фильтр «успеет к дате»</td><td>Анкета</td></tr>
+      <tr><td>Технологии печати и отделки</td><td><span class="tag tag--warn">частично</span></td><td>Фильтр и оценка «Печать»</td><td>Анкета + сайт</td></tr>
+      <tr><td>Конструкции (FEFCO и др.), свои штампы</td><td><span class="tag tag--no">нет</span></td><td>Подбор конструкции, подготовка</td><td>Анкета</td></tr>
+      <tr><td>Мин. и макс. размер изделия / формат листа</td><td><span class="tag tag--no">нет</span></td><td>«Подбор параметров» (Д×Ш×В) на сайте</td><td>Анкета</td></tr>
+      <tr><td>Стоимость штампа, клише, образца</td><td><span class="tag tag--no">нет</span></td><td>Разовая подготовка</td><td>Анкета</td></tr>
+      <tr><td>Регионы доставки и условия (самовывоз, ТК)</td><td><span class="tag tag--warn">только город</span></td><td>Доставка и сортировка «ближе»</td><td>Анкета</td></tr>
+      <tr><td>Документы: контакт с пищей и др.</td><td><span class="tag tag--no">нет</span></td><td>Жёсткий фильтр «особые условия»</td><td>Скан документа</td></tr>
+      <tr><td>Контакты для заявок</td><td><span class="tag tag--warn">сайты у части</span></td><td>Отправка заявки нескольким</td><td>Партнёрская программа</td></tr>
+    </tbody>
+  </table>
+
+  <div class="grid2">
+    <div class="card">
+      <h4>Как собирать</h4>
+      <ul>
+        <li>Анкета партнёра на сайте (форма «Партнёрская программа» уже есть) — расширить полями выше.</li>
+        <li>Типовые «эталонные» коробки (3–5 размеров), чтобы цены разных поставщиков были сравнимы.</li>
+        <li>Тайный запрос: отправить одинаковый запрос на расчёт 5–10 поставщикам.</li>
+        <li>Дата у каждой цены; через 3 месяца цена помечается «устарела».</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Что добавить в базу</h4>
+      <ul>
+        <li><code>price_tiers</code> — ступени цены карточки: тираж от/до, цена, единица, источник, дата;</li>
+        <li><code>capabilities</code> — печать, конструкции, форматы, сроки поставщика;</li>
+        <li><code>constructions</code> — конструкции и формулы развёртки;</li>
+        <li><code>rules</code> — правила «если → то» из раздела 04;</li>
+        <li><code>delivery</code> — регионы и условия доставки.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 9. SCREENS ============ -->
+<section class="section">
+  <h2><span class="num">09</span>Экраны</h2>
+  <p class="lead">Схемы, не дизайн. Стиль — как на сайте: светло-голубые плашки, бордовые акценты, крупный шрифт.</p>
+
+  <div class="grid2">
+    <div>
+      <h4>Шаг ввода (пример: шаг 1 «Товар»)</h4>
+      <div class="wire">
+        <div class="wire__bar"><span class="on"></span><span></span><span></span><span></span><span></span></div>
+        <p style="font-weight:600">Что вы упаковываете?</p>
+        <div class="wire__row"><span class="wire__chip on">Косметика</span><span class="wire__chip">Еда</span><span class="wire__chip">Одежда</span><span class="wire__chip">Хрупкое</span></div>
+        <p class="small" style="margin:2mm 0 1mm">Размер товара, мм <span class="muted">(?)</span></p>
+        <div class="wire__row"><div class="wire__field">Длина</div><div class="wire__field">Ширина</div><div class="wire__field">Высота</div></div>
+        <div class="wire__row"><div class="wire__field">Вес, г</div><div class="wire__field">Не знаю</div></div>
+        <p class="small" style="margin:2mm 0 1mm">Насколько хрупкое?</p>
+        <div class="wire__row"><span class="wire__chip">Не бьётся</span><span class="wire__chip on">Аккуратно</span><span class="wire__chip">Бьётся</span></div>
+        <div class="wire__row" style="justify-content:space-between;margin-top:3mm"><span class="wire__btn wire__btn--ghost">Назад</span><span class="wire__btn">Дальше</span></div>
+      </div>
+      <p class="small muted" style="margin-top:2mm">Справа на десктопе (снизу на мобильном) — «живая» карточка: картинка коробки с размерами и текущая вилка цены.</p>
+    </div>
+    <div>
+      <h4>Результат</h4>
+      <div class="wire">
+        <p class="small muted" style="margin-bottom:1mm">Рекомендуем</p>
+        <p style="font-weight:600;margin-bottom:1mm">Самосборная коробка, микрогофрокартон E, белая</p>
+        <p class="small">Почему: лёгкий товар, курьерская доставка, важен вид при распаковке</p>
+        <div class="wire__price" style="margin-top:2mm">от ХХ до YY ₽</div>
+        <div class="bar"><span style="width:52%;background:#7e2539"></span><span style="width:18%;background:#b8c8e2"></span><span style="width:20%;background:#474b52"></span><span style="width:10%;background:#d9e3f4"></span></div>
+        <p class="small">за штуку · партия 1 000 шт · <span class="accent">изменить ответы</span></p>
+        <div class="wire__row" style="margin-top:2mm"><div class="wire__field">☑ Поставщик А · вилка · 10 дн.</div></div>
+        <div class="wire__row"><div class="wire__field">☑ Поставщик Б · вилка · —</div></div>
+        <div class="wire__row"><div class="wire__field">☐ Поставщик В · по запросу</div></div>
+        <div class="wire__row" style="justify-content:space-between"><span class="wire__btn wire__btn--ghost">Сохранить расчёт</span><span class="wire__btn">Отправить заявку (2)</span></div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Что должно быть на экране результата</h3>
+  <ul>
+    <li>Рекомендация с картинкой и строкой «почему» + 1–2 альтернативы («дешевле», «прочнее»).</li>
+    <li>Вилка цены за штуку и за партию, разбивка по статьям, подсказки «как сэкономить».</li>
+    <li>Таблица поставщиков с одинаковыми колонками, пометкой о свежести данных и галочками для заявки.</li>
+    <li>Сводка ответов с быстрым редактированием — без прохождения шагов заново.</li>
+    <li>Сохранить / отправить ссылку на расчёт коллеге; скачать PDF расчёта.</li>
+    <li>Дисклеймер сайта коротко: «Расчёт предварительный, итоговую цену называет поставщик».</li>
+  </ul>
+</section>
+
+<!-- ============ 10. CHECKLIST ============ -->
+<section class="section">
+  <h2><span class="num">10</span>Как не напугать пользователя</h2>
+  <p class="lead">Чек-лист для дизайна и разработки. Если пункт не выполнен — человек, скорее всего, бросит калькулятор на середине.</p>
+
+  <div class="grid2">
+    <div class="card">
+      <h4>Язык и подсказки</h4>
+      <ul class="check">
+        <li>Ни одного термина без пояснения: значок «?» с картинкой (что такое профиль E, FEFCO 0427, флексопечать).</li>
+        <li>Единицы рядом с полем (мм, г, шт), примеры в плейсхолдерах.</li>
+        <li>Ошибки по-человечески: «Высота 0 мм — проверьте размер», а не «invalid value».</li>
+        <li>Предупреждения вместо запретов: «микрогофра может не выдержать 3 кг».</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Нагрузка</h4>
+      <ul class="check">
+        <li>Не больше 5 шагов и 5 вопросов на шаге; прогресс-бар.</li>
+        <li>«Не знаю» везде, где это возможно.</li>
+        <li>Цена видна с шага 2 и меняется сразу.</li>
+        <li>Регистрация не нужна до результата; контакт — только при отправке заявки.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Доверие</h4>
+      <ul class="check">
+        <li>У каждой цифры источник и дата.</li>
+        <li>«Нет данных» вместо выдуманного числа.</li>
+        <li>Понятно, что будет после «Отправить заявку»: кому уйдёт, когда ответят.</li>
+        <li>Ссылка на политику конфиденциальности у формы.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Удобство</h4>
+      <ul class="check">
+        <li>Черновик сохраняется (можно уйти и вернуться).</li>
+        <li>Работает на телефоне: крупные кнопки, числовая клавиатура для размеров.</li>
+        <li>Доступность: подписи полей, управление с клавиатуры, контраст.</li>
+        <li>Вход из карточки материала с уже заполненными полями.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Типичные ошибки пользователя, которые калькулятор ловит сам</h3>
+  <table>
+    <thead><tr><th style="width:40%">Ошибка</th><th>Что делаем</th></tr></thead>
+    <tbody>
+      <tr><td>Ввёл размер в сантиметрах вместо миллиметров</td><td>Если размер подозрительно мал — «Вы имели в виду 200 мм?»</td></tr>
+      <tr><td>Ввёл внешний размер коробки, а не товара</td><td>Переключатель «Размер товара / Размер коробки»</td></tr>
+      <tr><td>Тираж меньше, чем берут поставщики</td><td>Показываем минимум и цену на минимальную партию</td></tr>
+      <tr><td>Выбрал полноцвет на маленький тираж</td><td>Подсказка про цифровую печать или наклейку</td></tr>
+      <tr><td>Хочет «как у бренда X»</td><td>Подбор по фото — в будущем; сейчас — выбор из типовых конструкций с картинками</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============ 11. ROADMAP ============ -->
+<section class="section">
+  <h2><span class="num">11</span>План запуска</h2>
+  <p class="lead">Калькулятор полезен уже без цен. Запускаем по этапам, каждый — рабочий продукт.</p>
+
+  <div class="grid3">
+    <div class="card">
+      <h4><span class="accent">Этап 1</span><br>Подбор</h4>
+      <p class="small">Шаги 1–2 → рекомендация упаковки «почему так» → список подходящих поставщиков из базы → заявка.</p>
+      <p class="small"><strong>Нужно:</strong> правила «если → то», конструкции, связи карточек с фильтрами (есть).</p>
+      <p class="small muted">Цена: «по запросу».</p>
+    </div>
+    <div class="card">
+      <h4><span class="accent">Этап 2</span><br>Ориентир цены</h4>
+      <p class="small">Добавляем тираж, печать, расчёт развёртки и вилку «средняя по рынку».</p>
+      <p class="small"><strong>Нужно:</strong> медианные ставки по материалам и печати от 3–5 поставщиков на материал.</p>
+      <p class="small muted">Цена: «ориентир».</p>
+    </div>
+    <div class="card">
+      <h4><span class="accent">Этап 3</span><br>Сравнение</h4>
+      <p class="small">Цены конкретных поставщиков, сроки, доставка, оценки, сортировка по приоритету, заявка нескольким.</p>
+      <p class="small"><strong>Нужно:</strong> анкеты партнёров, ступени цен, регулярное обновление.</p>
+      <p class="small muted">Цена: «прайс поставщика».</p>
+    </div>
+  </div>
+
+  <h3>Как поймём, что калькулятор работает</h3>
+  <ul>
+    <li>Доля дошедших до результата из начавших (цель задаёт команда).</li>
+    <li>На каком шаге уходят и на каком вопросе чаще жмут «Не знаю».</li>
+    <li>Доля расчётов, закончившихся заявкой.</li>
+    <li>Насколько итоговая цена поставщика попала в нашу вилку (обратная связь после заказа).</li>
+  </ul>
+
+  <!-- ============ 12. QUESTIONS ============ -->
+  <h2 style="margin-top:8mm"><span class="num">12</span>Решить команде</h2>
+  <ol>
+    <li>Для кого калькулятор в первую очередь: селлеры маркетплейсов, малый бизнес с розницей, производство? От этого зависят вопросы по умолчанию.</li>
+    <li>Включаем ли комбинаты (Кама, Илим, Архангельский ЦБК…) в сравнение или только в справку «из чего сделано»?</li>
+    <li>Город по умолчанию и регионы на старте.</li>
+    <li>Кто технолог, который задаёт пороги (вес → слойность, зазоры, отходы) и проверяет правила?</li>
+    <li>Методика оценок «Прочность / Печать / Стоимость» — утверждаем вариант из раздела 06?</li>
+    <li>Что обещаем после заявки: срок ответа, сколько поставщиков, нужен ли личный кабинет?</li>
+    <li>Сохраняем ли расчёты пользователей и на каких условиях (политика конфиденциальности ещё не написана).</li>
+  </ol>
+
+  <p class="footnote">Документ основан на текущей базе сайта PACKLINK (data/*.csv, открытые источники, проверка 14.12.2026), макете в Figma и брифе. Конкретные цифры порогов и ставок намеренно не приведены: их должны дать технолог и поставщики. Формулы развёртки — приблизительные, для оценки, а не для производства.</p>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,10 @@
+id,name,sort_order
+material_grade,Материал,1
+product_category,Категория товара,2
+purpose,Назначение,3
+construction,Конструкция,4
+protection,Свойства и защита,5
+appearance,Внешний вид,6
+finishing,Печать и отделка,7
+delivery,Условия поставки,8
+supplier_type,Поставщики,9
